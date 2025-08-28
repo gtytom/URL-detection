@@ -272,6 +272,50 @@ class ComplexBERTTrainer:
         for k, v in val_metrics.items():
             self.metrics[f"val_{k}"].append(v)
 
+    def plot_training_curves(self, output_path: str = 'training_curves_complex.png'):
+        """绘制并保存训练曲线：训练损失与验证集的Accuracy/Precision/Recall/F1/Loss"""
+        try:
+            if not self.metrics.get('epoch'):
+                logger.warning("No metrics to plot. Did training run?")
+                return
+
+            epochs = self.metrics['epoch']
+
+            plt.figure(figsize=(12, 8))
+            sns.set(style='whitegrid')
+
+            # 子图1：损失
+            plt.subplot(2, 1, 1)
+            plt.plot(epochs, self.metrics['train_loss'], label='Train Loss', marker='o')
+            if 'val_loss' in self.metrics:
+                plt.plot(epochs, self.metrics['val_loss'], label='Val Loss', marker='o')
+            plt.xlabel('Epoch')
+            plt.ylabel('Loss')
+            plt.title('Training and Validation Loss')
+            plt.legend()
+
+            # 子图2：验证集指标
+            plt.subplot(2, 1, 2)
+            for key, label in [
+                ('val_accuracy', 'Val Acc'),
+                ('val_precision', 'Val Precision'),
+                ('val_recall', 'Val Recall'),
+                ('val_f1', 'Val F1'),
+            ]:
+                if key in self.metrics:
+                    plt.plot(epochs, self.metrics[key], label=label, marker='o')
+            plt.xlabel('Epoch')
+            plt.ylabel('Score')
+            plt.title('Validation Metrics')
+            plt.legend(loc='lower right')
+
+            plt.tight_layout()
+            plt.savefig(output_path, dpi=150)
+            plt.close()
+            logger.info(f"Training curves saved to: {output_path}")
+        except Exception:
+            logger.exception("Failed to plot training curves")
+
     def save_model(self, output_dir='./saved_models_complex', notes=""):
         """保存模型"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -308,6 +352,9 @@ if __name__ == '__main__':
             lr=1e-5,       # 降低学习率
             patience=3      # 增加耐心值
         )
+
+        # 绘制并保存训练曲线
+        trainer.plot_training_curves(output_path='training_curves_complex.png')
 
         # 最终测试
         test_metrics = trainer._validate(DataLoader(datasets['test'], batch_size=32))
