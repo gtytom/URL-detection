@@ -39,14 +39,11 @@ pip install -r requirements.txt
 
 
 使用方法
-
 1. 数据预处理
 python preprocess_enhanced.py
 
-
 2. 数据增强
 python data_augmentation_fixed.py
-
 
 3. 模型训练
 基础训练
@@ -55,10 +52,8 @@ python train_enhanced.py
 复杂任务训练（推荐）
 python train_complex.py
 
-
 4. 启动推理API
 python app_enhanced.py --model_dir ".\saved_models_complex\complex_model_20250827_155909_final" --port 8000
-
 
 5. 测试API
 健康检查
@@ -96,7 +91,6 @@ Specificity: 特异度 (TN/(TN+FP))
 Sensitivity: 敏感度 (TP/(TP+FN))
 
 日志级别
-
 脚本支持以下日志级别：
 `DEBUG`: 调试信息
 `INFO`: 一般信息 (默认)
